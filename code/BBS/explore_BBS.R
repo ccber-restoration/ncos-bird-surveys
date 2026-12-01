@@ -24,6 +24,7 @@ SB_BBS <- read_csv("data/SB_BBS/SB_BBS_data_2026-08-05.csv") |>
 
 # TODO- check taxonomy
 
+# filter BBS observations to those where the locality includes "NCOS"
 ncos_bbs <- SB_BBS |> 
   filter((str_detect(Locality, "NCOS")))
 
@@ -34,9 +35,16 @@ ncos_bbs_through_current_year <- ncos_bbs |>
   filter(survey_year > 2017) |> 
   filter(survey_year <= year_final)
 
-n_distinct(ncos_bbs_2025$Scientific_Name)
-# 23 species
+n_distinct(ncos_bbs_through_current_year$Scientific_Name)
+# 45 species overall
 
+n_distinct(ncos_bbs_2025$Scientific_Name)
+# 23 species in 2025
+
+
+# check for non-matching taxonomy
+non_matching_names <- anti_join(ncos_bbs_through_current_year, ebird_taxonomy, by = join_by(Common_Name == common_name))
+# all species names match, good
 
 # create table through 2025 survey year
 table_2025 <- ncos_bbs_through_current_year |> 
@@ -64,7 +72,7 @@ table_bbs_2025 <- gt(table_2025, groupname_col = "family_common") |>
 table_bbs_2025
 
 # save to Word doc
-gtsave(table_bbs_2025, "outputs_for_annual_monitoring_reports/year_8/Table_A3.2_BBS_only.docx")
+gtsave(table_bbs_2025, "outputs_for_annual_monitoring_reports/year_8/Table_A3.3_BBS_only.docx")
 
 # alphabetical version ----
 table_2025_alphabetical <- ncos_bbs_through_current_year |> 
@@ -87,6 +95,6 @@ table_bbs_2025_alphabetical <- gt(table_2025_alphabetical) |>
 table_bbs_2025_alphabetical
 
 # save to Word doc
-gtsave(table_bbs_2025_alphabetical, "outputs_for_annual_monitoring_reports/year_8/Table_A3.2_BBS_only_alpha_for_checking.docx")
+gtsave(table_bbs_2025_alphabetical, "outputs_for_annual_monitoring_reports/year_8/Table_A3.3_BBS_only_alpha_for_checking.docx")
 
 
