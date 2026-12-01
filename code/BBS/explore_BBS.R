@@ -97,4 +97,19 @@ table_bbs_2025_alphabetical
 # save to Word doc
 gtsave(table_bbs_2025_alphabetical, "outputs_for_annual_monitoring_reports/year_8/Table_A3.3_BBS_only_alpha_for_checking.docx")
 
+# Calculate column averages and counts
+
+summary_bbs_observations <- ncos_bbs_through_current_year |> 
+  group_by(year) |> 
+  # summarize the number of observations in each year
+  summarize(total_observations = n()) |> 
+  # then calculate the mean across 8 years
+  summarize(mean_obs = mean(total_observations))
+
+summary_bbs_species <- ncos_bbs_through_current_year |> 
+  group_by(year) |> 
+  # summarize the number of observations in each year
+  summarize(n_species = n_distinct(Common_Name)) |> 
+  # then calculate the mean across 8 years
+  summarize(mean_species = mean(n_species))
 
