@@ -9,6 +9,8 @@ data("ebird_taxonomy")
 
 compiled_2025 <- read_rds("data/Matt_Vinh/compiled_and_cleaned_2026-02-18.rds")
 
+# summmarize breeding in monthly survey data ----
+
 # filter to breeding records
 compiled_2025_breeding <- compiled_2025 |> 
   filter_out(is.na(breeding_activity)) |> 
@@ -21,16 +23,22 @@ compiled_2025_breeding <- compiled_2025 |>
     species == "Unknown" & year == 2024 ~ "Gadwall",
     .default = species
   )) |> 
-  mutate(survey_year = survey_year + 2017) |> 
+  mutate(survey_year = survey_year + 2017)
+
+# then summarize
+compiled_2025_breeding_summarized <- compiled_2025_breeding |> 
   group_by(species, year, survey_year) |> 
   summarize(n_records = n()) |> 
   ungroup() |> 
   arrange(year)
 
+# note that there is a single observation from 2017 
+# (Red-shouldered hawk on 19 December) 
+# so use survey_year rather than year when pivoting wide
 
 # create table through 2025 survey year
-table_2025_monthly_breeding <- compiled_2025_breeding |> 
-  pivot_wider(id_cols = species, names_from = year, values_from = n_records) |> 
+table_2025_monthly_breeding <- compiled_2025_breeding_summarized |> 
+  pivot_wider(id_cols = species, names_from = survey_year, values_from = n_records) |> 
   left_join(ebird_taxonomy, by = join_by(species == common_name)) |> 
   # sort taxonomically
   arrange(taxonomic_order) |> 
@@ -55,10 +63,9 @@ table_monthly_breeding_2025
 gtsave(table_monthly_breeding_2025, "outputs_for_annual_monitoring_reports/year_8/Table_A3.2_monthly_only.docx")
 
 # alphabetical version
-table_2025_monthly_alphabetical <- compiled_2025_breeding |> 
-  pivot_wider(id_cols = species, names_from = year, values_from = n_records) |> 
+table_2025_monthly_alphabetical <- compiled_2025_breeding_summarized |> 
+  pivot_wider(id_cols = species, names_from = survey_year, values_from = n_records) |> 
   arrange(species)
-
 
 # format as gt table
 table_monthly_breeding_2025_alphabetical <- gt(table_2025_monthly_alphabetical) |> 
@@ -76,6 +83,24 @@ table_monthly_breeding_2025_alphabetical
 # save to Word doc
 gtsave(table_monthly_breeding_2025_alphabetical, "outputs_for_annual_monitoring_reports/year_8/Table_A3.2_monthly_alphabetical.docx")
 
+# summarize number of observations and species per year ----
+
+# number of species
+survey_breeding_species_summary <-  compiled_2025_breeding |> 
+  # use survey year rather than year to lump early red-shouldered hawk record from late 2017 into 2018 breeding season
+  group_by(survey_year) |> 
+  summarize(n_species = n_distinct(species)) |> 
+  # then calculate mean across all 8 years
+  summarize(mean_species = mean(n_species))
+
+# number of observations
+survey_breeding_obs_summary <-  compiled_2025_breeding |> 
+  # use survey year rather than year to lump early red-shouldered hawk record from late 2017 into 2018 breeding season
+  group_by(survey_year) |> 
+  summarize(n_obs = n()) |> 
+  # then calculate mean across all 8 years
+  summarize(mean_obs = mean(n_obs),
+            total_obs = sum(n_obs))
 
 # combine data from both sources ----
 compiled_bbs <- ncos_bbs_through_current_year |> 
@@ -170,4 +195,4 @@ table_breeding_combined <- gt(table_2025_breeding, groupname_col = "family_commo
 table_breeding_combined
 
 # save to Word doc
-gtsave(table_breeding_combined, "outputs_for_annual_monitoring_reports/year_8/Table_A3.3_breeding_evidence_combined.docx")
+gtsave(table_breeding_combined, "outputs_for_annual_monitoring_reports/year_8/Table_A3.4_breeding_evidence_combined.docx")
