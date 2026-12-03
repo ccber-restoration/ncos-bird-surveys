@@ -7,6 +7,7 @@ source("code/BBS/explore_BBS.R")
 
 data("ebird_taxonomy")
 
+# read in monthly survey data (raw form)
 compiled_2025 <- read_rds("data/Matt_Vinh/compiled_and_cleaned_2026-02-18.rds")
 
 # summmarize breeding in monthly survey data ----
@@ -47,7 +48,7 @@ table_2025_monthly_breeding <- compiled_2025_breeding_summarized |>
   select(family_common:`2025`)
 
 # format as gt table
-table_monthly_breeding_2025 <- gt(table_2025_monthly_breeding, groupname_col = "family_common") |> 
+table_2025_monthly_breeding_gt <- gt(table_2025_monthly_breeding, groupname_col = "family_common") |> 
   tab_style(
     style = cell_text(weight = "bold"),
     locations = cells_row_groups()
@@ -57,10 +58,10 @@ table_monthly_breeding_2025 <- gt(table_2025_monthly_breeding, groupname_col = "
     species = "Species common name"
   )
 
-table_monthly_breeding_2025
+table_2025_monthly_breeding_gt
 
 # save to Word doc
-gtsave(table_monthly_breeding_2025, "outputs_for_annual_monitoring_reports/year_8/Table_A3.2_monthly_only.docx")
+gtsave(table_2025_monthly_breeding_gt, "outputs_for_annual_monitoring_reports/year_8/Table_A3.2_monthly_only.docx")
 
 # alphabetical version
 table_2025_monthly_alphabetical <- compiled_2025_breeding_summarized |> 
